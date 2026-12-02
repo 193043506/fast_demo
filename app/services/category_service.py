@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 # 请求1：查询 “饮料” -> 饮料没有 -> 写进去 新增 "饮料"
 # 请求2：查询 “饮料” -> 饮料没有 —> 新增 "饮料"（报错了）
 
-
+#payload: CategoryCreateRequest,经过框架校验过后的数据
 def create_category(db: Session, payload: CategoryCreateRequest) -> Category:
     name = payload.name.strip()
     # 去掉首尾空白后不能没有内容，避免保存看不见名称的分类。
@@ -25,10 +25,17 @@ def create_category(db: Session, payload: CategoryCreateRequest) -> Category:
     # if exsist_id is not None:
     #     raise BusinessError("分类名称已存在", code=409)
 
+
+
+    #这就是实例化一个 ORM 对象：(orm对象待写入就是数据库的一行)
     category = Category(name=name)
+    #往数据库里传 
     try:
         db.add(category)
         db.commit()
+
+        #提交的只有name，里面的id和create_time都是数据库自增和自己创建的时间
+        # refresh 刷新：按主键重新从数据库读一遍，把生成的 id、create_time 填回对象category
         db.refresh(category)
     except SQLAlchemyError as exc:
         db.rollback()
@@ -37,5 +44,5 @@ def create_category(db: Session, payload: CategoryCreateRequest) -> Category:
         if isinstance(exc, IntegrityError) and exc.orig.args[0] == 1062:
             raise BusinessError("分类名称已存在", code=409) from exc
         raise
-
+    #此时返回的ORM对象有name,id,create_time
     return category
