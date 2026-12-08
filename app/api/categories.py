@@ -29,6 +29,8 @@ def create_category(payload: CategoryCreateRequest, db: Session = Depends(get_db
     return Response.success(
         #2.CategoryResponse.model_validate(ORM对象) = "按 CategoryResponse 的字段清单，
         # 从 ORM 对象上把 id/name/create_time 抄过来、校验类型、造一个干净的输出对象"——它是数据库数据变成对外 JSON 之前的必要中转站。
-            #1.嵌套先走最里层，返回的是orm对象
-            category_service.create_category(db, payload)
+               data=CategoryResponse.model_validate(
+                #1.嵌套先走最里层，返回的是orm对象
+               category_service.create_category(db, payload)
+            )
         )
