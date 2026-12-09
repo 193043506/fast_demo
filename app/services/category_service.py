@@ -46,3 +46,22 @@ def create_category(db: Session, payload: CategoryCreateRequest) -> Category:
         raise
     #此时返回的ORM对象有name,id,create_time
     return category
+
+
+def get_categories(db: Session):
+    """查询所有的商品分类"""
+    try:
+        #order_by(Category.id.desc()) 指定按 ID 从大到小排列
+        #select(Category) 构造查询分类的语句，此时还没有执行 SQL
+        statement = select(Category).order_by(Category.id.desc())
+        """
+        db.scalars(statement) 执行语句并取得其中的 ORM 对象，.all() 将全部对象取出。
+        直接使用 db.execute(statement).all() 得到的是包含对象的行，
+        而这里需要分类对象列表，所以使用 scalars()。没有记录时返回空列表。
+        """
+
+        # 返回分类 ORM 对象列表，还不是 JSON 响应。
+        return db.scalars(statement).all()
+    except SQLAlchemyError as exc:
+        logger.exception("查询分类列表失败")
+        raise BusinessError("查询分类失败，请稍后重试", code=500) from exc

@@ -41,3 +41,19 @@ class ProductResponse(BaseModel):
     @field_serializer("create_time")
     def serialize_create_time(self, value: datetime) -> str:
         return value.strftime("%Y-%m-%d %H:%M:%S")
+
+"""
+为什么单独建一个类？因为返回只有个数字，用不着 7 个字段的 ProductResponse。​不同接口返回不同形状，就各建各的 Response
+"""
+class ProductCountResponse(BaseModel):
+    total: int = Field(description="全部商品数量")
+
+
+
+#class ProductPageResponse 是给"分页查询列表"的接口用，表明数据出来的时候的格式是按照items,total,page,page_size返回的
+class ProductPageResponse(BaseModel):
+    #list[ProductResponse]  是类型注解
+    items: list[ProductResponse] = Field(description="当前页商品")
+    total: int = Field(description="符合条件的商品总数")
+    page: int = Field(description="当前页码")
+    page_size: int = Field(description="每页条数")
